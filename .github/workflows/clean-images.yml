@@ -15,4 +15,4 @@ jobs:
     permissions:
       packages: write
     with:
-      package: 'zarf/PKGNAME'
+      package: 'zarf/capi-provider-incus'

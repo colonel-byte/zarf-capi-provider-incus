@@ -1,0 +1,18 @@
+---
+# The Rancher Turtles wrapper CR. Turtles resolves the provider from spec.name; the ConfigMap it
+# reads is the one .github/hack/providers.sh generates, matched by the fetchConfig selector and
+# by name, which is the version.
+apiVersion: turtles-capi.cattle.io/v1alpha1
+kind: CAPIProvider
+metadata:
+  name: incus
+  namespace: capn-system
+spec:
+  name: incus
+  type: infrastructure
+  # renovate: datasource=github-releases depName=lxc/cluster-api-provider-incus
+  version: v0.9.1
+  fetchConfig:
+    selector:
+      matchLabels:
+        provider-components: incus

@@ -3,36 +3,75 @@
 apiVersion: zarf.dev/v1beta1
 kind: ZarfPackageConfig
 metadata:
-  name: PKGNAME
-  # TEMPLATE: track the upstream chart so renovate bumps the package version with it
-  # renovate: datasource=docker depName=ghcr.io/OWNER/REPO/charts/PKGNAME
-  version: 0.0.0
+  name: capi-provider-incus
+  # track the upstream provider release so renovate bumps the package version with it
+  # renovate: datasource=github-releases depName=lxc/cluster-api-provider-incus
+  version: 0.9.1
   # v1beta1 has no metadata.source; the OCI annotation below carries the repo link
   annotations:
-    org.opencontainers.image.source: https://github.com/OWNER/REPO
-    # TEMPLATE: one line on what this package deploys
-    org.opencontainers.image.description: Zarf package for deploying PKGNAME
-x-artifacts:
-  chart:
-    # TEMPLATE: every chart OCI ref the package pulls; .github/hack/zarf.sh folds these into the images list
-    # renovate: datasource=docker depName=ghcr.io/OWNER/REPO/charts/PKGNAME
-    - ghcr.io/OWNER/REPO/charts/PKGNAME:0.0.0
+    org.opencontainers.image.source: https://github.com/colonel-byte/zarf-capi-provider-incus
+    org.opencontainers.image.description: Zarf package for deploying the Incus infrastructure provider for Cluster API
 components:
-  - name: PKGNAME-images
+  - name: capi-provider-incus-images
     optional: true
     selector:
       flavor: upstream
     # renvote regenerates this list from `zarf dev find-images` (.github/hack/zarf.sh); hand-written
     # per-image fields (id, source) survive regeneration, matched on the repository
-    images: []
-  - name: PKGNAME-chart
+    images:
+      # renovate: datasource=docker depName=ghcr.io/lxc/cluster-api-provider-incus
+      - name: ghcr.io/lxc/cluster-api-provider-incus:v0.9.1
+
+  # Three ways to install the same upstream release; deploy exactly one of them, plus the images
+  # component. All are optional, so a deploy names what it wants with `--components` -
+  # `--confirm` alone installs nothing.
+  - name: capi-provider-incus-manifests
+    description: The raw infrastructure-components manifests, for clusters without an operator
+    # .github/hack/providers.sh fetches the release pinned by metadata.version at create time and
+    # resolves the clusterctl `${VAR:=default}` variables to their defaults, which nothing on a
+    # bare cluster would otherwise substitute
     optional: true
     selector:
       flavor: upstream
-    import:
-      local:
-        - path: common/zarf.yaml
-    charts:
-      - name: PKGNAME
-        valuesFiles:
-          - path: values/upstream.yml
+    actions:
+      onCreate:
+        before:
+          - cmd: ./.github/hack/providers.sh
+    manifests:
+      - name: infrastructure-components
+        namespace: capn-system
+        serverSideApply: auto
+        files:
+          - .direnv/manifests/infrastructure-components.yaml
+
+  - name: rancher-turtle-artifacts
+    description: The provider as a CAPIProvider for Rancher Turtles, backed by an in-cluster ConfigMap
+    # Opt-in: a CAPIProvider applied to a cluster whose Turtles CRDs are missing fails the
+    # component, and so the whole deploy. The ConfigMap carries the release's components and
+    # metadata unmodified - the operator substitutes the clusterctl variables itself.
+    optional: true
+    selector:
+      flavor: upstream
+    # no namespace: key - each object names its own, and Zarf creates it when it installs the
+    # generated Helm release
+    manifests:
+      - name: turtle
+        serverSideApply: auto
+        files:
+          - .direnv/manifests/provider-configmap.yaml
+          - manifest/turtle/capi-provider.yaml
+
+  - name: sig-operator-artifacts
+    description: The provider as an InfrastructureProvider for the sig cluster-api-operator
+    # Same ConfigMap as rancher-turtle-artifacts, with the operator's own CR instead of the
+    # Turtles wrapper. Deploy this or rancher-turtle-artifacts, not both - they install the same
+    # ConfigMap and the second release would fight the first over ownership.
+    optional: true
+    selector:
+      flavor: upstream
+    manifests:
+      - name: operator
+        serverSideApply: auto
+        files:
+          - .direnv/manifests/provider-configmap.yaml
+          - manifest/operator/provider.yaml
