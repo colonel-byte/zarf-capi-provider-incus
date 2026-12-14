@@ -12,7 +12,7 @@ jobs:
     # so the branch prefix is the reliable half of this gate
     if: ${{ github.actor == 'renovate[bot]' || startsWith(github.head_ref, 'renovate/') }}
     # TEMPLATE: check colonel-byte/.github main for a newer commit SHA to pin
-    uses: colonel-byte/.github/.github/workflows/zarf-renvote.yml@dd690f961a753025d2660aa2a8e6248ac3754e94 # main
+    uses: colonel-byte/.github/.github/workflows/zarf-renvote.yml@6cc07dfb10c14ff4adae9f95146e9481c7419282 # main
     permissions:
       contents: write
       id-token: write # needed for keyless signing
