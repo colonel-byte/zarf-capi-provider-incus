@@ -13,4 +13,4 @@ permissions:
 jobs:
   dependabot:
     # TEMPLATE: check colonel-byte/.github main for a newer commit SHA to pin
-    uses: colonel-byte/.github/.github/workflows/auto-merge.yml@dd690f961a753025d2660aa2a8e6248ac3754e94 # main
+    uses: colonel-byte/.github/.github/workflows/auto-merge.yml@6cc07dfb10c14ff4adae9f95146e9481c7419282 # main
