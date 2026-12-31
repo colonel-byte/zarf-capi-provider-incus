@@ -6,7 +6,7 @@ metadata:
   name: capi-provider-incus
   # track the upstream provider release so renovate bumps the package version with it
   # renovate: datasource=github-releases depName=lxc/cluster-api-provider-incus
-  version: 0.9.1
+  version: 0.9.2
   # v1beta1 has no metadata.source; the OCI annotation below carries the repo link
   annotations:
     org.opencontainers.image.source: https://github.com/colonel-byte/zarf-capi-provider-incus
@@ -20,7 +20,7 @@ components:
     # per-image fields (id, source) survive regeneration, matched on the repository
     images:
       # renovate: datasource=docker depName=ghcr.io/lxc/cluster-api-provider-incus
-      - name: ghcr.io/lxc/cluster-api-provider-incus:v0.9.1
+      - name: ghcr.io/lxc/cluster-api-provider-incus:v0.9.2
 
   # Three ways to install the same upstream release; deploy exactly one of them, plus the images
   # component. All are optional, so a deploy names what it wants with `--components` -
